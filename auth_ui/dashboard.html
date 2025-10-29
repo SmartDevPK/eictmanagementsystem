@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 100vh; }
+    .sidebar { background: rgba(255,255,255,.04); border-right: 1px solid rgba(255,255,255,.07); padding: 16px; }
+    .brand { font-weight: 800; letter-spacing: .4px; margin-bottom: 16px; }
+    .nav a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
+    .nav a:hover { background: rgba(255,255,255,.06); }
+    .nav a.active { background: var(--brand); color: #fff; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--card); border-radius: 16px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(79,140,255,.15); color: #cfe0ff; padding: 6px 10px; border-radius: 999px; font-weight: 700; text-transform: capitalize; }
+
+    .content { padding: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; padding: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; overflow-x: auto; }
+      .nav { display: flex; gap: 6px; }
+      .nav a { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">EICT Portal</div>
+      <nav class="nav">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#students">Students</a>
+        <a href="#staff">Staff</a>
+        <a href="#teachers">Management</a>
+        <a href="#settings">Settings</a>
+        <a href="index.html">Logout</a>
+      </nav>
+    </aside>
+
+    <section>
+      <div class="topbar">
+        <div>
+          <div style="font-weight:700">Dashboard</div>
+          <div class="muted" id="welcomeText">Welcome</div>
+        </div>
+        <div class="badge" id="roleBadge">role</div>
+      </div>
+
+      <div class="content">
+        <div id="overview" class="cards" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Total Students</h3>
+            <div class="muted">1,248</div>
+          </div>
+          <div class="card">
+            <h3>Total Staff</h3>
+            <div class="muted">86</div>
+          </div>
+          <div class="card">
+            <h3>Total Teachers</h3>
+            <div class="muted">54</div>
+          </div>
+          <div class="card">
+            <h3>Latest Update</h3>
+            <div class="muted">Semester registrations open</div>
+          </div>
+        </div>
+
+        <!-- Student Section -->
+        <div class="card" data-role="student">
+          <h3>Student Panel</h3>
+          <div class="muted">View your registration number, courses, and results</div>
+          <ul>
+            <li>Registration Number: <strong id="studentReg"></strong></li>
+            <li>My Courses: 6</li>
+            <li>Recent Result: A-</li>
+          </ul>
+        </div>
+
+        <!-- Staff Section -->
+        <div class="card" data-role="staff">
+          <h3>Staff Panel</h3>
+          <div class="muted">Manage student records and internal operations</div>
+          <ul>
+            <li>Staff Number: <strong id="staffNum"></strong></li>
+            <li>Pending Approvals: 4</li>
+            <li>Recent Registrations: 28</li>
+          </ul>
+        </div>
+
+        <!-- Teacher Section -->
+        <div class="card" data-role="teacher">
+          <h3>Teacher Panel</h3>
+          <div class="muted">Manage classes, attendance, and assessments</div>
+          <ul>
+            <li>Teacher Number: <strong id="teacherNum"></strong></li>
+            <li>Active Classes: 3</li>
+            <li>Assignments To Review: 12</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const url = new URL(window.location.href);
+      const role = (url.searchParams.get('role') || localStorage.getItem('role') || 'student').toLowerCase();
+      const name = url.searchParams.get('name') || localStorage.getItem('name') || 'User';
+      const studentReg = url.searchParams.get('registrationNumber') || '';
+      const staffNumber = url.searchParams.get('staffNumber') || '';
+      const teacherNumber = url.searchParams.get('teacherNumber') || '';
+
+      document.getElementById('roleBadge').textContent = role;
+      document.getElementById('welcomeText').textContent = `Welcome, ${name}`;
+
+      document.querySelectorAll('[data-role]')
+        .forEach(el => el.classList.toggle('hidden', el.getAttribute('data-role') !== role));
+
+      if (role === 'student') {
+        const el = document.getElementById('studentReg');
+        if (el) el.textContent = studentReg || '—';
+      }
+      if (role === 'staff') {
+        const el = document.getElementById('staffNum');
+        if (el) el.textContent = staffNumber || '—';
+      }
+      if (role === 'teacher') {
+        const el = document.getElementById('teacherNum');
+        if (el) el.textContent = teacherNumber || '—';
+      }
+
+      // Simple nav highlighting
+      document.querySelectorAll('.nav a').forEach(a => {
+        a.addEventListener('click', () => {
+          document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+          a.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
